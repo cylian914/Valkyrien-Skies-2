@@ -186,6 +186,19 @@ fun Level?.squaredDistanceBetweenInclShips(
 }
 
 /**
+ * Meant to be used with @WrapOperation to replace closerThen checks in a compatible way
+ */
+fun Level.closerThenInclShips(
+    v1: Vec3i,
+    v2: Vec3i,
+    d: Double,
+    originalDistance: Operation<Boolean>
+): Boolean {
+    return originalDistance.call(toWorldCoordinates(v1), toWorldCoordinates(v2), d)
+}
+
+
+/**
  * Calculates the squared distance between to points.
  * x1/y1/z1 are transformed into world coordinates if they are on a ship
  */
@@ -436,8 +449,8 @@ fun Entity?.getShipManaging(): Ship? = this?.let { this.level().getShipManagingP
 fun Level?.getShipManagingPos(chunkX: Int, chunkZ: Int) =
     getShipManagingPosImpl(this, chunkX, chunkZ)
 
-fun Level?.getShipManagingPos(blockPos: BlockPos) =
-    getShipManagingPos(blockPos.x shr 4, blockPos.z shr 4)
+fun Level?.getShipManagingPos(vec3: Vec3i) =
+    getShipManagingPos(vec3.x shr 4, vec3.z shr 4)
 
 fun Level?.getShipManagingPos(pos: Position) =
     getShipManagingPos(pos.x().toInt() shr 4, pos.z().toInt() shr 4)
@@ -470,13 +483,17 @@ fun ServerLevel?.getShipManagingPos(posX: Double, posY: Double, posZ: Double) =
 fun ServerLevel?.getShipManagingPos(chunkPos: ChunkPos) =
     getShipManagingPos(chunkPos.x, chunkPos.z)
 
-fun Ship.toWorldCoordinates(pos: BlockPos): Vector3d =
+fun Ship.toWorldCoordinates(pos: Vec3i): Vector3d =
     shipToWorld.transformPosition(pos.toJOMLD())
 
 fun Ship.toWorldCoordinates(pos: Vec3): Vec3 =
     shipToWorld.transformPosition(pos.toJOML()).toMinecraft()
 
 fun Level?.toWorldCoordinates(pos: BlockPos): Vec3 {
+    return this?.getShipManagingPos(pos)?.toWorldCoordinates(pos)?.toMinecraft() ?: pos.toJOMLD().toMinecraft()
+}
+
+fun Level?.toWorldCoordinates(pos: Vec3i): Vec3 {
     return this?.getShipManagingPos(pos)?.toWorldCoordinates(pos)?.toMinecraft() ?: pos.toJOMLD().toMinecraft()
 }
 

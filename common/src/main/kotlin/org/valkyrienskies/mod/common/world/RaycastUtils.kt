@@ -23,14 +23,20 @@ import org.joml.primitives.AABBd
 import org.joml.primitives.AABBdc
 import org.valkyrienskies.core.api.ships.ClientShip
 import org.joml.primitives.LineSegmentf
+import org.valkyrienskies.core.api.ships.Ship
 import org.valkyrienskies.core.api.ships.properties.ShipId
 import org.valkyrienskies.core.game.ships.ShipObjectClient
 import org.valkyrienskies.core.util.expand
+import org.valkyrienskies.mod.api.toJOMLd
 import org.valkyrienskies.mod.common.getShipsIntersecting
 import org.valkyrienskies.mod.common.shipObjectWorld
 import org.valkyrienskies.mod.common.util.toJOML
+import org.valkyrienskies.mod.common.util.toJOMLD
 import org.valkyrienskies.mod.common.util.toMinecraft
+import org.valkyrienskies.mod.common.util.transformPosition
+import org.valkyrienskies.mod.mixinducks.feature.clip_replace.BlockHitResultDuck
 import org.valkyrienskies.mod.mixinducks.feature.clip_replace.ClipContextDuck
+import org.valkyrienskies.mod.mixinducks.feature.clip_replace.HitResultDuck
 import org.valkyrienskies.mod.util.scale
 import java.util.Vector
 import java.util.function.BiFunction
@@ -44,10 +50,9 @@ fun Level.clipIncludeShips(
     ctx: ClipContext, shouldTransformHitPos: Boolean = true, skipShip: ShipId? = null, skipWorld: Boolean = false
 ): BlockHitResult {
     val ccd = (ctx as ClipContextDuck)
-    ccd.rayCastExtraParameter = RayCastExtraParameter(
-        shouldTransformHitPos = shouldTransformHitPos,
-        skipShip = skipShip,
-        skipWorld = skipWorld)
+    ccd.rayCastExtraParameter.shouldTransformHitPos = shouldTransformHitPos
+    ccd.rayCastExtraParameter.skipShip = skipShip
+    ccd.rayCastExtraParameter.skipWorld = skipWorld
     val ret = this.clip(ctx)
     ccd.reset()
     return ret
@@ -73,6 +78,7 @@ fun Level.clipIncludeShipsImpl(
 
     var closestHit = vanillaHit
     var closestHitPos = vanillaHit.location
+    var closestHitBlockPos = vanillaHit.blockPos
     var closestHitDist = closestHitPos.distanceToSqr(ctx.from)
 
     val clipAABB: AABBdc = AABBd(ctx.from.toJOML(), ctx.to.toJOML()).correctBounds()
@@ -129,14 +135,19 @@ fun Level.clipIncludeShipsImpl(
 
         if (shipHitDist < closestHitDist && shipHit.type != HitResult.Type.MISS) {
             closestHit = shipHit
+            (closestHit as HitResultDuck)._setShip(ship)
+            (closestHit as HitResultDuck)._setLocationInShip(closestHit.location)
+            (closestHit as BlockHitResultDuck)._setBlockPosInShip(closestHit.blockPos)
+            closestHitBlockPos = BlockPos.containing(shipToWorld.transformPosition(shipHit.blockPos.toJOMLD()).toMinecraft())
             closestHitPos = shipHitPos
             closestHitDist = shipHitDist
         }
     }
 
-    if (ctx.rayCastExtraParameter.shouldTransformHitPos) {
-        closestHit.location = closestHitPos
-    }
+    closestHit.location = closestHitPos
+    (closestHit as HitResultDuck)._setGetLocationReturnTransformPos(ctx.rayCastExtraParameter.shouldTransformHitPos)
+    closestHit.blockPos = closestHitBlockPos
+    (closestHit as BlockHitResultDuck)._setGetBlockPosReturnTransformPos(ctx.rayCastExtraParameter.shouldTransformHitBlockPos)
 
     return closestHit
 }

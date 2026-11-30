@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.block.Blocks
 import org.valkyrienskies.mod.common.assembly.ShipAssembler
 
-object SpawnShipCubeCommand {
+object PerfTestCommand {
 
     fun register(vs: LiteralArgumentBuilder<CommandSourceStack>) {
         vs.then(

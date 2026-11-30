@@ -67,7 +67,7 @@ public class MixinDebugRenderer {
                             shipVoxelAABBic.maxX() - centerOfAABB.x(),
                             shipVoxelAABBic.maxY() - centerOfAABB.y(),
                             shipVoxelAABBic.maxZ() - centerOfAABB.z()
-                        );
+                        ).inflate(0.001); //avoid Z fighting
 
                     // Offset the transform of the AABB by [centerOfAABB] to account for [shipVoxelAABBAfterOffset]
                     // being offset by -[centerOfAABB].
@@ -84,7 +84,7 @@ public class MixinDebugRenderer {
 
                 // Render the ship's render AABB
                 final AABBdc shipRenderAABBdc = shipObjectClient.getRenderAABB();
-                final AABB shipRenderAABB = VectorConversionsMCKt.toMinecraft(shipRenderAABBdc);
+                final AABB shipRenderAABB = VectorConversionsMCKt.toMinecraft(shipRenderAABBdc).inflate(0.0011); //avoid Z fighting;
                 LevelRenderer
                     .renderLineBox(matrices, bufferSource.getBuffer(RenderType.lines()),
                         shipRenderAABB.move(-cameraX, -cameraY, -cameraZ),

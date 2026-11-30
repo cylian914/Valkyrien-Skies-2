@@ -59,17 +59,6 @@ public abstract class MixinEntity implements IEntityDraggingInformationProvider 
     @Unique
     private BlockPos vs$lastCheckedSealedPos = BlockPos.ZERO;
 
-    @Redirect(
-        method = "pick",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/world/level/Level;clip(Lnet/minecraft/world/level/ClipContext;)Lnet/minecraft/world/phys/BlockHitResult;"
-        )
-    )
-    public BlockHitResult addShipsToRaycast(final Level receiver, final ClipContext ctx) {
-        return RaycastUtilsKt.clipIncludeShips(receiver, ctx);
-    }
-
     //todo: still interact with water on a ship when in a sealed pocket
     @Inject(
         method = "baseTick", at = @At("HEAD")

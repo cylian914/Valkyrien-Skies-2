@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Vec3i
 import org.joml.Matrix4d
 import org.joml.Matrix4f
 import org.valkyrienskies.core.api.ships.ClientShip
@@ -37,6 +38,20 @@ object VSClientGameUtils {
                 vanillaCallback.call(poseStack, offsetX, offsetY, offsetZ)
         }
     }
+
+    @JvmOverloads
+    @JvmStatic
+    fun transformRenderIfInShipyardVec3i(poseStack: PoseStack, pos: Vec3i, vanillaCallback: Operation<*>? = null) =
+        transformRenderIfInShipyard(
+            poseStack,
+            pos.x.toDouble(),
+            pos.y.toDouble(),
+            pos.z.toDouble(),
+            if (vanillaCallback == null)
+                null
+            else
+                { _ -> vanillaCallback.call(poseStack, pos) }
+        )
 
     @JvmStatic
     fun getClientShip(offsetX: Double, offsetY: Double, offsetZ: Double): ClientShip? {

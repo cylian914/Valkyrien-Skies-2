@@ -25,8 +25,8 @@ public class MixinArgumentTypeInfos {
     @Inject(method = "bootstrap", at = @At("TAIL"))
     private static void postBootstrap(final Registry<ArgumentTypeInfo<?, ?>> registry,
         final CallbackInfoReturnable<ArgumentTypeInfo<?, ?>> ci) {
-        register(registry, "valkyrienskies:ship_argument", ShipArgument.class, new ShipArgumentInfo());
-        register(registry, "valkyrienskies:relative_vector3_argument", RelativeVector3Argument.class,
-            SingletonArgumentInfo.contextFree(RelativeVector3Argument::new));
+        //register(registry, "valkyrienskies:ship_argument", ShipArgument.class, new ShipArgumentInfo());
+        //register(registry, "valkyrienskies:relative_vector3_argument", RelativeVector3Argument.class,
+       //     SingletonArgumentInfo.contextFree(RelativeVector3Argument::new));
     }
 }

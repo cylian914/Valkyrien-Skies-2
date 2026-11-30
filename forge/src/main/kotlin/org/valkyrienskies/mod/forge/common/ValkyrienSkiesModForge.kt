@@ -30,18 +30,27 @@ import net.neoforged.neoforge.registries.DeferredBlock
 import net.neoforged.neoforge.registries.DeferredHolder
 import net.neoforged.neoforge.registries.DeferredItem
 import net.neoforged.neoforge.registries.DeferredRegister
+import org.valkyrienskies.core.internal.joints.VSD6Joint
 import org.valkyrienskies.mod.client.EmptyRenderer
 import org.valkyrienskies.mod.common.ValkyrienSkiesMod
 import org.valkyrienskies.mod.common.ValkyrienSkiesMod.MOD_ID
+import org.valkyrienskies.mod.common.block.TestAntigravBlock
 import org.valkyrienskies.mod.common.block.TestChairBlock
 import org.valkyrienskies.mod.common.block.TestFlapBlock
 import org.valkyrienskies.mod.common.block.TestHingeBlock
 import org.valkyrienskies.mod.common.block.TestWingBlock
+import org.valkyrienskies.mod.common.blockentity.TestAntigravBlockEntity
 import org.valkyrienskies.mod.common.blockentity.TestHingeBlockEntity
 import org.valkyrienskies.mod.common.command.arguments.RelativeVector3Argument
 import org.valkyrienskies.mod.common.command.arguments.ShipArgument
 import org.valkyrienskies.mod.common.command.VSCommands
+import org.valkyrienskies.mod.common.command.arguments.InShipVec3Argument
+import org.valkyrienskies.mod.common.command.arguments.OptionalArgument
+import org.valkyrienskies.mod.common.command.arguments.OptionalArgument.OptionalArgumentSerializer
+import org.valkyrienskies.mod.common.command.arguments.joint.JointTypeArgument
+import org.valkyrienskies.mod.common.config.DimensionParametersResolver
 import org.valkyrienskies.mod.common.config.MassDatapackResolver
+import org.valkyrienskies.mod.common.config.SlugDatapackResolver
 import org.valkyrienskies.mod.common.config.VSConfigUpdater
 import org.valkyrienskies.mod.common.config.VSEntityHandlerDataLoader
 import org.valkyrienskies.mod.common.config.VSGameConfig
@@ -63,6 +72,7 @@ object ValkyrienSkiesModForge {
     private val DATA_COMPONENTS = DeferredRegister.DataComponents.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID)
     private val COMMAND_ARGUMENT_TYPES = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, MOD_ID)
     private val TEST_CHAIR_REGISTRY: DeferredBlock<Block>
+    private val TEST_ANTIGRAVE: DeferredBlock<Block>
     private val TEST_HINGE_REGISTRY: DeferredBlock<Block>
     private val TEST_FLAP_REGISTRY: DeferredBlock<Block>
     private val TEST_WING_REGISTRY: DeferredBlock<Block>
@@ -74,6 +84,7 @@ object ValkyrienSkiesModForge {
     private val SHIP_MOUNTING_ENTITY_REGISTRY: DeferredHolder<EntityType<*>, EntityType<ShipMountingEntity>>
     private val SHIP_ASSEMBLER_ITEM_REGISTRY: DeferredItem<Item>
     private val TEST_HINGE_BLOCK_ENTITY_TYPE_REGISTRY: DeferredHolder<BlockEntityType<*>, BlockEntityType<TestHingeBlockEntity>>
+    private val TEST_ANTIGRAVE_BLOCK_ENTITY_TYPE_REGISTRY: DeferredHolder<BlockEntityType<*>, BlockEntityType<TestAntigravBlockEntity>>
     private val BLOCK_POS_COMPONENT: DeferredHolder<DataComponentType<*>, DataComponentType<BlockPos>>
 
     init {
@@ -170,6 +181,7 @@ object ValkyrienSkiesModForge {
         COMMAND_ARGUMENT_TYPES.register(modBus)
 
         TEST_CHAIR_REGISTRY = registerBlockAndItem("test_chair") { TestChairBlock() }
+        TEST_ANTIGRAVE = registerBlockAndItem("test_antigrav") { TestAntigravBlock() }
         TEST_HINGE_REGISTRY = registerBlockAndItem("test_hinge") { TestHingeBlock }
         TEST_FLAP_REGISTRY = registerBlockAndItem("test_flap") { TestFlapBlock() }
         TEST_WING_REGISTRY = registerBlockAndItem("test_wing") { TestWingBlock() }
@@ -214,6 +226,10 @@ object ValkyrienSkiesModForge {
             BlockEntityType.Builder.of(::TestHingeBlockEntity, TEST_HINGE_REGISTRY.get()).build(null)
         }
 
+        TEST_ANTIGRAVE_BLOCK_ENTITY_TYPE_REGISTRY = BLOCK_ENTITIES.register("test_antigrav_be") { ->
+            BlockEntityType.Builder.of(::TestAntigravBlockEntity, TEST_ANTIGRAVE.get()).build(null)
+        }
+
         BLOCK_POS_COMPONENT = DATA_COMPONENTS.register("coordinate") { ->
             DataComponentType.builder<BlockPos>().persistent(BlockPos.CODEC).build()
         }
@@ -232,6 +248,26 @@ object ValkyrienSkiesModForge {
             )
         }
 
+        COMMAND_ARGUMENT_TYPES.register("joint_type") { ->
+            ArgumentTypeInfos.registerByClass(
+                JointTypeArgument::class.java,
+                SingletonArgumentInfo.contextFree(JointTypeArgument::jointType),
+            )
+        }
+
+        COMMAND_ARGUMENT_TYPES.register("ship_vec3") { ->
+                    ArgumentTypeInfos.registerByClass(
+                        InShipVec3Argument::class.java,
+                        SingletonArgumentInfo.contextFree(InShipVec3Argument::vec3),
+                    )
+                }
+        COMMAND_ARGUMENT_TYPES.register("optional_arg") { ->
+                    ArgumentTypeInfos.registerByClass(
+                        OptionalArgument::class.java,
+                        OptionalArgumentSerializer(),
+                    )
+                }
+
         val deferredRegister = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID)
         deferredRegister.register("general") { ->
             ValkyrienSkiesMod.createCreativeTab()
@@ -240,8 +276,10 @@ object ValkyrienSkiesModForge {
     }
 
     private fun registerResourceManagers(event: AddReloadListenerEvent) {
+        event.addListener(SlugDatapackResolver.loader)
         event.addListener(MassDatapackResolver.loader)
         event.addListener(VSEntityHandlerDataLoader)
+        event.addListener(DimensionParametersResolver)
     }
 
     /**
@@ -295,6 +333,7 @@ object ValkyrienSkiesModForge {
         ValkyrienSkiesMod.PHYSICS_ENTITY_CREATOR_ITEM = PHYSICS_ENTITY_CREATOR_ITEM_REGISTRY.get()
         ValkyrienSkiesMod.SHIP_MOUNTING_ENTITY_TYPE = SHIP_MOUNTING_ENTITY_REGISTRY.get()
         ValkyrienSkiesMod.TEST_HINGE_BLOCK_ENTITY_TYPE = TEST_HINGE_BLOCK_ENTITY_TYPE_REGISTRY.get()
+        ValkyrienSkiesMod.TEST_ANTIGRAV_BLOCK_ENTITY_TYPE = TEST_ANTIGRAVE_BLOCK_ENTITY_TYPE_REGISTRY.get()
         ValkyrienSkiesMod.BLOCK_POS_COMPONENT = BLOCK_POS_COMPONENT.get()
     }
 }

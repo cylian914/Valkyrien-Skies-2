@@ -188,6 +188,9 @@ subprojects {
     kotlin {
         compilerOptions {
             optIn.add("org.valkyrienskies.core.api.VsBeta")
+           /* jvmTarget = JvmTarget.fromTarget("21")
+            freeCompilerArgs.addAll(["-Xjvm-default=all"])
+            moduleName.set(rootProject.archives_base_name + "-" + project.name)*/
         }
     }
 }
@@ -214,6 +217,8 @@ allprojects {
                         password = project.vs_maven_password
                     }
                 }
+            } else {
+                mavenLocal()
             }
             if (System.getenv("GITHUB_ACTOR") != null) {
                 println "Publishing to Github Packages ($version)"

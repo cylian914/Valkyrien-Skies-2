@@ -11,6 +11,7 @@ import org.valkyrienskies.core.internal.hooks.VsiPlayState.SERVERSIDE
 import org.valkyrienskies.mod.common.ValkyrienSkiesMod
 import org.valkyrienskies.mod.common.shipObjectWorld
 import org.valkyrienskies.mod.common.vsCore
+import org.valkyrienskies.mod.common.config.SlugDatapackResolver
 
 abstract class CommonHooksImpl : VsiCoreHooksOut {
 
@@ -78,4 +79,8 @@ abstract class CommonHooksImpl : VsiCoreHooksOut {
 
     override val currentShipClientWorld: ShipWorld
         get() = Minecraft.getInstance().shipObjectWorld!!
+
+    override fun generateSlug(): String {
+        return SlugDatapackResolver.generateSlug()
+    }
 }

@@ -25,7 +25,7 @@ public abstract class MixinBlockEntityRenderHelper67 {
         at = @At(value = "INVOKE", target = "Ldev/engine_room/flywheel/lib/transform/PoseTransformStack;translate(Lnet/minecraft/core/Vec3i;)Ldev/engine_room/flywheel/lib/transform/Translate;")
     )
     private static Translate redirectTranslate(PoseTransformStack instance, Vec3i vec3i, Operation<PoseTransformStack> original){
-        VSClientGameUtils.transformRenderIfInShipyard(instance.unwrap(), vec3i.getX(), vec3i.getY(), vec3i.getZ(), original);
+        VSClientGameUtils.transformRenderIfInShipyardVec3i(instance.unwrap(), vec3i, (args) -> original.call(instance, args[1]));
         return instance;
     }
 }

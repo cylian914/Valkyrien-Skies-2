@@ -33,8 +33,10 @@ import org.joml.AxisAngle4d
 import org.joml.Quaterniond
 import org.joml.Vector3d
 import org.joml.Vector3dc
+import org.valkyrienskies.core.api.ships.PhysShip
 import org.valkyrienskies.core.api.ships.ServerShip
 import org.valkyrienskies.core.api.util.GameTickOnly
+import org.valkyrienskies.core.internal.joints.VSD6Joint
 import org.valkyrienskies.core.internal.joints.VSJointPose
 import org.valkyrienskies.core.internal.joints.VSRevoluteJoint
 import org.valkyrienskies.core.internal.ships.VsiShip
@@ -185,10 +187,10 @@ object TestHingeBlock :
         // apply this rotation to the X-axis
         val hingeOrientation = rotationQuaternion.mul(Quaterniond(AxisAngle4d(Math.toRadians(90.0), 0.0, 0.0, 1.0)), Quaterniond()).normalize()
 
-        blockEntity.get().hingeConstraint = VSRevoluteJoint(
+        blockEntity.get().hingeConstraint = VSD6Joint(
             shipId0, VSJointPose(attachmentLocalPos0, hingeOrientation),
             shipId1, VSJointPose(attachmentLocalPos1, hingeOrientation),
-            maxForceTorque = null, driveFreeSpin = true
+            maxForceTorque = null
         )
         ValkyrienSkiesMod.getOrCreateGTPA(level.dimensionId).addJoint(blockEntity.get().hingeConstraint!!, delay = 4) { t ->
             blockEntity.get().constraintId = t

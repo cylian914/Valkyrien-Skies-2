@@ -37,13 +37,14 @@ public class MixinEntityVisibilityTester {
         cancellable = true
     )
     private void cullingOnShip(FrustumIntersection frustum, AABB aabb, CallbackInfoReturnable<Boolean> cir){
-        if(VSGameUtilsKt.getShipManaging(entity) instanceof ClientShip ship){
+        /*if(VSGameUtilsKt.getShipManaging(entity) instanceof ClientShip ship){
             final Vector3f pos = ship.getRenderTransform().getShipToWorld().transformPosition(VectorConversionsMCKt.toJOML(entity.position())).get(
                 new Vector3f());
             final float maxSize = (float) Math.max(aabb.getXsize(), Math.max(aabb.getYsize(), aabb.getZsize()));
             if (frustum.testSphere(pos.x, pos.y, pos.z, maxSize * MoreMath.SQRT_3_OVER_2 * scale)){
                 cir.setReturnValue(true);
             }
-        }
+        }*/
+        cir.setReturnValue(true);
     }
 }

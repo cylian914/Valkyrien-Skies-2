@@ -99,9 +99,12 @@ object ShipAssembler {
 
     data class AssembleContext(val ship: ServerShip, val fromCenter: Vector3d, val toCenter: Vector3d)
 
+    fun filterBlockSet(level: Level, blocks: Set<BlockPos>) = blocks.filter { level.getBlockState(it).let { !it.isAir && !it.inAssemblyBlacklist() } }.toSet()
+
     @JvmStatic
     @OptIn(GameTickOnly::class)
-    fun assembleToShipFull(level: ServerLevel, blocks: Set<BlockPos>, scale: Double = 1.0): AssembleContext {
+    fun assembleToShipFull(level: ServerLevel, blocks: Set<BlockPos>, scale: Double = 1.0, centerOffset: BlockPos? = null): AssembleContext {
+        val blocks = filterBlockSet(level, blocks)
         if (blocks.isEmpty()) {
             val error = RuntimeException("Assembly function received an empty set of blocks")
             ASSEMBLY_LOGGER.error(error)
@@ -131,7 +134,12 @@ object ShipAssembler {
             toShip.id, level.server.tickCount.toLong()
         )
 
-        val (wasSuccessful, _, toCenter) = moveBlocksFromTo(level, blocks, fromShip, toShip, minB, maxB, toShip.chunkClaim.getCenterBlockCoordinates(level.yRange, Vector3i()))
+        val (wasSuccessful, _, toCenter) = moveBlocksFromTo(level, blocks, fromShip, toShip, minB, maxB, oldMin, oldMax,
+            toShip.chunkClaim.getCenterBlockCoordinates(level.yRange, Vector3i()).let {
+            if (centerOffset != null)
+                it.add(BlockPos.containing(fromCenter.x, fromCenter.y, fromCenter.z).subtract(centerOffset).toJOML())
+            it
+        }, filterBlock = false)
 
         if (!wasSuccessful) {
             level.shipObjectWorld.deleteShip(toShip)
@@ -165,23 +173,35 @@ object ShipAssembler {
     private val failedMove = MoveContext(false, Vector3d(), Vector3d())
 
     @JvmStatic
-    @OptIn(GameTickOnly::class)
     fun moveBlocksFromTo(
         level: ServerLevel,
         blocks: Set<BlockPos>,
         fromShip: ServerShip?, toShip: ServerShip?,
         minStructurePos: BlockPos, maxStructurePos: BlockPos,
         toCenter: Vector3i,
-        removeOriginal: Boolean = true)
+        removeOriginal: Boolean = true,
+        filterBlock: Boolean = true)
+        : MoveContext = moveBlocksFromTo(level, blocks, fromShip, toShip, minStructurePos, maxStructurePos,
+            minStructurePos.toJOMLD(), maxStructurePos.toJOMLD(), toCenter, removeOriginal, filterBlock)
+
+    @JvmStatic
+    @OptIn(GameTickOnly::class)
+    fun moveBlocksFromTo(
+        level: ServerLevel,
+        blocks: Set<BlockPos>,
+        fromShip: ServerShip?, toShip: ServerShip?,
+        minStructurePos: BlockPos, maxStructurePos: BlockPos,
+        oldMin: Vector3d, oldMax: Vector3d,
+        toCenter: Vector3i,
+        removeOriginal: Boolean = true,
+        filterBlock: Boolean = true)
     : MoveContext {
-        val blocks = blocks.filter { level.getBlockState(it).let{!it.isAir && !it.inAssemblyBlacklist()} }.toSet()
+        val blocks = if (filterBlock) filterBlockSet(level, blocks) else blocks
         if (blocks.isEmpty()) return failedMove
 
         val fromId = fromShip?.id ?: -1L
         val eventData = mutableMapOf<String, CompoundTag>()
 
-        val oldMin = minStructurePos.toJOMLD()
-        val oldMax = maxStructurePos.toJOMLD()
         //offset to center from corner of structure
         val offset = oldMax.get(Vector3d())
             .sub(oldMin)

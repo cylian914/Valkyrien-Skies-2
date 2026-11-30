@@ -250,4 +250,7 @@ object ValkyrienSkiesMod {
         return entityPhysListeners.getOrPut(dimensionId, { ConcurrentHashMap() })[entity.id]
     }
 
+    fun of(name: String): ResourceLocation {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, name)
+    }
 }

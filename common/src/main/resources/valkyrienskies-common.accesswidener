@@ -11,11 +11,16 @@ accessible  class   net/minecraft/server/level/ChunkMap$TrackedEntity
 # For seamless chunk copies
 accessible  class   net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection$RebuildTask
 
-# For modifying BlockHitResult.location
+# For modifying HitResult.location
 # Remove final
 mutable field    net/minecraft/world/phys/HitResult  location    Lnet/minecraft/world/phys/Vec3;
 # Make the field public
 accessible field    net/minecraft/world/phys/HitResult  location    Lnet/minecraft/world/phys/Vec3;
+# For modifying BlockHitResult.blockpos
+# Remove final
+mutable field    net/minecraft/world/phys/BlockHitResult  blockPos Lnet/minecraft/core/BlockPos;
+# Make the field public
+accessible field    net/minecraft/world/phys/BlockHitResult  blockPos Lnet/minecraft/core/BlockPos;
 
 accessible  class   net/minecraft/server/level/ChunkMap$DistanceManager
 

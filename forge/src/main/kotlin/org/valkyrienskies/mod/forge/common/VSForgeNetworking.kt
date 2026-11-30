@@ -3,19 +3,27 @@ package org.valkyrienskies.mod.forge.common
 import com.mojang.logging.LogUtils
 import io.netty.buffer.ByteBuf
 import io.netty.buffer.Unpooled
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.codec.StreamCodec
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type
 import net.minecraft.server.level.ServerPlayer
 import net.neoforged.bus.api.SubscribeEvent
+import net.neoforged.fml.loading.FMLEnvironment
 import net.neoforged.neoforge.network.PacketDistributor
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
 import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler
 import net.neoforged.neoforge.network.handling.IPayloadContext
+import net.neoforged.neoforge.network.handling.IPayloadHandler
 import net.neoforged.neoforge.network.registration.HandlerThread
 import net.neoforged.neoforge.network.registration.PayloadRegistrar
 import org.valkyrienskies.core.internal.hooks.VsiCoreHooksIn
 import org.valkyrienskies.core.internal.world.VsiPlayer
+import org.valkyrienskies.mod.common.debug.packet.VSDebugPackets
 import org.valkyrienskies.mod.common.mcPlayer
 import org.valkyrienskies.mod.common.networking.VSPacketFragmenter
 import org.valkyrienskies.mod.mixinducks.world.entity.PlayerDuck
+import thedarkcolour.kotlinforforge.neoforge.forge.DIST
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -54,6 +62,15 @@ object VSForgeNetworking {
                 ::handleServerFragment,
             )
         )
+
+        for (data in VSDebugPackets.entries) {
+            registrar.playToClient(
+                data.data.type as Type<CustomPacketPayload>,
+                data.data.codec as StreamCodec<in RegistryFriendlyByteBuf, CustomPacketPayload>,
+                if (FMLEnvironment.dist.isClient) data.data.handler.get() as IPayloadHandler<CustomPacketPayload>
+                else IPayloadHandler{a, b -> }
+            )
+        }
     }
 
     fun handleClient(

@@ -14,9 +14,6 @@ import org.valkyrienskies.mod.mixinducks.feature.clip_replace.ClipContextDuck;
 public class MixinClipContext implements ClipContextDuck {
 
     @Unique
-    private static RayCastExtraParameter defaultParameters = new RayCastExtraParameter();
-
-    @Unique
     private RayCastExtraParameter parameters = new RayCastExtraParameter();
 
     @Override
@@ -35,7 +32,7 @@ public class MixinClipContext implements ClipContextDuck {
 
     @Override
     public void reset() {
-        parameters = defaultParameters;
+        parameters = new RayCastExtraParameter();
     }
 
     @Inject(method = "getFrom", at = @At("HEAD"), cancellable = true)

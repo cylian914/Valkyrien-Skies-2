@@ -39,8 +39,8 @@ object BackendCommand {
                     }
                 ).then(literal("DEFAULT")
                     .executes {
-                        VSCoreConfig.SERVER.physics.physicsBackend = ConfigPhysicsBackendType.KRUNCH_CLASSIC
-                        (VSConfigUpdater.forgeConfigValuesMap.get("physicsBackend") as ModConfigSpec.ConfigValue<String>).set(ConfigPhysicsBackendType.KRUNCH_CLASSIC.name)
+                        VSCoreConfig.SERVER.physics.physicsBackend = ConfigPhysicsBackendType.KRUNCH_KONSTANT
+                        (VSConfigUpdater.forgeConfigValuesMap.get("physicsBackend") as ModConfigSpec.ConfigValue<String>).set(ConfigPhysicsBackendType.KRUNCH_KONSTANT.name)
 
                         it.source.sendSuccess(
                             {
@@ -63,10 +63,10 @@ object BackendCommand {
 
                         1
                     }
-                ).then(literal("jolt")
+                ).then(literal("vox3D")
                     .executes {
-                        VSCoreConfig.SERVER.physics.physicsBackend = ConfigPhysicsBackendType.KRUNCH_JOLT
-                        (VSConfigUpdater.forgeConfigValuesMap.get("physicsBackend") as ModConfigSpec.ConfigValue<String>).set(ConfigPhysicsBackendType.KRUNCH_JOLT.name)
+                        VSCoreConfig.SERVER.physics.physicsBackend = ConfigPhysicsBackendType.KRUNCH_VOX3D
+                        (VSConfigUpdater.forgeConfigValuesMap.get("physicsBackend") as ModConfigSpec.ConfigValue<String>).set(ConfigPhysicsBackendType.KRUNCH_VOX3D.name)
 
                         it.source.sendSuccess(
                             {
@@ -76,15 +76,7 @@ object BackendCommand {
 
                         1
                     }
-                ).executes {
-                    it.source.sendSuccess(
-                        {
-                            translatable(BACKEND_CURRENT_MESSAGE, VSCoreConfig.SERVER.physics.physicsBackend.name)
-                        }, true
-                    )
-
-                    1
-                }
+                )
             )
             .then(literal("lodDetail")
                 .then(argument("amount", IntegerArgumentType.integer(-1))

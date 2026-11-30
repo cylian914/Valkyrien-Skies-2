@@ -5,9 +5,8 @@ import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands.literal
 import net.minecraft.network.chat.Component.translatable
 import net.minecraft.world.entity.Entity
-import net.minecraft.world.phys.BlockHitResult
 import org.valkyrienskies.mod.common.config.VSGameConfig
-import org.valkyrienskies.mod.common.getShipManagingPos
+import org.valkyrienskies.mod.mixinducks.feature.clip_replace.HitResultDuck
 
 object GetShipCommand {
     private const val GET_SHIP_SUCCESS_MESSAGE = "command.valkyrienskies.get_ship.success"
@@ -22,8 +21,8 @@ object GetShipCommand {
             val sourceEntity: Entity? = it.source.entity
             if (sourceEntity != null) {
                 val rayTrace = sourceEntity.pick(10.0, 1.0.toFloat(), false)
-                if (rayTrace is BlockHitResult) {
-                    val ship = sourceEntity.level().getShipManagingPos(rayTrace.blockPos)
+                if (rayTrace is HitResultDuck) {
+                    val ship = rayTrace.ship
                     if (ship != null) {
                         it.source.sendSuccess(
                             {

@@ -1,6 +1,8 @@
 package org.valkyrienskies.mod.mixin.feature.conduit_fix;
 
-import java.util.List;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.Level;
@@ -10,7 +12,6 @@ import net.minecraft.world.level.block.entity.ConduitBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.valkyrienskies.mod.common.VSGameUtilsKt;
 
 @Mixin(ConduitBlockEntity.class)
@@ -21,7 +22,7 @@ public class ConduitMixin extends BlockEntity {
         super(blockEntityType, blockPos, blockState);
     }
 
-    @Redirect(
+    @WrapOperation(
         method = "applyEffects",
         at = @At(
             value = "INVOKE",
@@ -29,17 +30,11 @@ public class ConduitMixin extends BlockEntity {
         ),
         require = 0
     )
-    private static boolean closerThan(final BlockPos instance, final Vec3i vec3i, final double distance,
-        final Level level, final BlockPos blockPos, final List<BlockPos> list) {
-        final double retValue =
-            VSGameUtilsKt.squaredDistanceBetweenInclShips(level, instance.getX(), instance.getY(), instance.getZ(),
-                vec3i.getX(),
-                vec3i.getY(),
-                vec3i.getZ());
-        return retValue < distance * distance;
+    private static boolean closerThan(BlockPos instance, Vec3i vec3i, double v, Operation<Boolean> original, @Local Level level) {
+        return VSGameUtilsKt.closerThenInclShips(level, instance, vec3i, v, original);
     }
 
-    @Redirect(
+    @WrapOperation(
         method = "updateDestroyTarget",
         at = @At(
             value = "INVOKE",
@@ -47,10 +42,7 @@ public class ConduitMixin extends BlockEntity {
         ),
         require = 0
     )
-    private static boolean closerThan2(final BlockPos instance, final Vec3i vec3i, final double distance,
-        final Level level,
-        final BlockPos blockPos, final BlockState blockState, final List<BlockPos> list,
-        final ConduitBlockEntity conduitBlockEntity) {
-        return closerThan(instance, vec3i, distance, level, blockPos, list);
+    private static boolean closerThan2(BlockPos instance, Vec3i vec3i, double v, Operation<Boolean> original, @Local(argsOnly = true) Level level) {
+        return VSGameUtilsKt.closerThenInclShips(level, instance, vec3i, v, original);
     }
 }

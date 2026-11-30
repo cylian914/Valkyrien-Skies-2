@@ -6,16 +6,32 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import org.joml.Quaterniond
+import org.joml.Vector3d
+import org.joml.Vector3f
 import org.valkyrienskies.core.api.util.PhysTickOnly
+import org.valkyrienskies.core.internal.joints.VSD6Joint
+import org.valkyrienskies.core.internal.joints.VSD6Joint.D6Axis
+import org.valkyrienskies.core.internal.joints.VSD6Joint.D6Drive
+import org.valkyrienskies.core.internal.joints.VSD6Joint.D6Drive.SLERP
+import org.valkyrienskies.core.internal.joints.VSD6Joint.D6Drive.SWING
+import org.valkyrienskies.core.internal.joints.VSD6Joint.D6Drive.TWIST
+import org.valkyrienskies.core.internal.joints.VSD6Joint.D6Drive.Y
+import org.valkyrienskies.core.internal.joints.VSD6Joint.D6JointDrive
+import org.valkyrienskies.core.internal.joints.VSD6Joint.D6Motion
+import org.valkyrienskies.core.internal.joints.VSD6Joint.D6Motion.FREE
+import org.valkyrienskies.core.internal.joints.VSD6Joint.D6Motion.LOCKED
+import org.valkyrienskies.core.internal.joints.VSD6Joint.DrivePosition
+import org.valkyrienskies.core.internal.joints.VSD6Joint.DriveVelocity
 import org.valkyrienskies.core.internal.joints.VSJointId
 import org.valkyrienskies.core.internal.joints.VSJointPose
-import org.valkyrienskies.core.internal.joints.VSRevoluteJoint
+import org.valkyrienskies.mod.api.toFloat
 import org.valkyrienskies.mod.common.ValkyrienSkiesMod
 import org.valkyrienskies.mod.common.dimensionId
-import org.valkyrienskies.mod.util.getQuatd
-import org.valkyrienskies.mod.util.getVector3d
 import org.valkyrienskies.mod.util.putQuatd
 import org.valkyrienskies.mod.util.putVector3d
+import java.util.EnumMap
+import kotlin.Float.Companion
 
 @OptIn(PhysTickOnly::class)
 class TestHingeBlockEntity(blockPos: BlockPos, blockState: BlockState) : BlockEntity(
@@ -25,7 +41,7 @@ class TestHingeBlockEntity(blockPos: BlockPos, blockState: BlockState) : BlockEn
     @Volatile
     var constraintId: VSJointId? = null
 
-    var hingeConstraint: VSRevoluteJoint? = null
+    var hingeConstraint: VSD6Joint? = null
 
     private var makeConstraint = false
 
@@ -43,23 +59,54 @@ class TestHingeBlockEntity(blockPos: BlockPos, blockState: BlockState) : BlockEn
 
     override fun loadAdditional(tag: CompoundTag, provider: HolderLookup.Provider) {
         super.loadAdditional(tag, provider)
-        hingeConstraint = VSRevoluteJoint(
-            tag.getLong("shipId0"), VSJointPose(tag.getVector3d("pos0") ?: return, tag.getQuatd("rot0") ?: return),
-            tag.getLong("shipId1"), VSJointPose(tag.getVector3d("pos1") ?: return, tag.getQuatd("rot1") ?: return),
-            maxForceTorque = null, driveFreeSpin = true
-        )
         makeConstraint = true
     }
 
+    fun makeConstrain() {
+        if (hingeConstraint == null)
+            return
+        if (constraintId != null)
+            ValkyrienSkiesMod.getOrCreateGTPA(level?.dimensionId!!).removeJoint(constraintId!!);
+        var drives = EnumMap<D6Drive, D6JointDrive>(D6Drive::class.java)
+        drives.put(
+            SLERP, D6JointDrive(
+                Float.MAX_VALUE, 0f,
+                Float.MAX_VALUE, true
+            )
+        )
+        var limit = EnumMap<D6Axis, D6Motion>(D6Axis::class.java)
+        limit.put(D6Axis.TWIST, FREE)
+        limit.put(D6Axis.SWING1, LOCKED)
+        limit.put(D6Axis.SWING2, LOCKED)
+        hingeConstraint = VSD6Joint(
+            hingeConstraint!!.shipId0, hingeConstraint!!.pose0,
+            hingeConstraint!!.shipId1, hingeConstraint!!.pose1,
+            maxForceTorque = null, drives = drives,
+            drivePosition = DrivePosition(
+                VSJointPose(hingeConstraint!!.pose1.pos, Quaterniond().rotateX(Math.toRadians(rot), Quaterniond()))),
+            motions = limit,
+            driveVelocity = DriveVelocity(Vector3f(0f, 0f, 0f), Vector3f(0f, 0f, 0f))
+        )
+    }
+
     fun tick() {
-        if (!makeConstraint) return
+        if (!dirty && !makeConstraint) return
         if (level !is ServerLevel) return
         makeConstraint = false
+        dirty = false
 
+        makeConstrain()
+        if (hingeConstraint == null)
+            return
         val level = level as ServerLevel
         ValkyrienSkiesMod.getOrCreateGTPA(level.dimensionId).addJoint(hingeConstraint!!, 4) {
             constraintId = it
         }
+    }
+
+    companion object {
+        var rot: Double = 0.0
+        var dirty: Boolean = false;
     }
 }
 

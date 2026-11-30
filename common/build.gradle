@@ -93,12 +93,12 @@ sourceSets {
     main {
         java {
             exclude "org/valkyrienskies/mod/mixin/mod_compat/hexcasting/**"
-            exclude "org/valkyrienskies/mod/mixin/mod_compat/flywheel/**"
+           // exclude "org/valkyrienskies/mod/mixin/mod_compat/flywheel/**"
             exclude "org/valkyrienskies/mod/mixin/mod_compat/create_big_cannons/**"
-            exclude "org/valkyrienskies/mod/mixin/mod_compat/flywheel_renderer/**"
+           // exclude "org/valkyrienskies/mod/mixin/mod_compat/flywheel_renderer/**"
             exclude "org/valkyrienskies/mod/mixin/mod_compat/sodium/**"
-            exclude "org/valkyrienskies/mod/compat/FlywheelEvents.java"
-            exclude "org/valkyrienskies/mod/compat/flywheel/**"
+            //exclude "org/valkyrienskies/mod/compat/FlywheelEvents.java"
+           // exclude "org/valkyrienskies/mod/compat/flywheel/**"
             exclude "org/valkyrienskies/mod/mixin/accessors/client/render/chunk/**"
             exclude "org/valkyrienskies/mod/mixin/accessors/server/level/ChunkHolderAccessor.java"
             exclude "org/valkyrienskies/mod/mixin/feature/enchantment_table/**"
@@ -108,7 +108,7 @@ sourceSets {
         }
         kotlin {
             exclude "org/valkyrienskies/mod/compat/hexcasting/**"
-            exclude "org/valkyrienskies/mod/compat/flywheel/**"
+            //exclude "org/valkyrienskies/mod/compat/flywheel/**"
             exclude "org/valkyrienskies/mod/client/VSPhysicsEntityModel.kt"
             exclude "org/valkyrienskies/mod/client/VSPhysicsEntityRenderer.kt"
             exclude "org/valkyrienskies/mod/common/entity/VSPhysicsEntity.kt"

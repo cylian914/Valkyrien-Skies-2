@@ -1,7 +1,7 @@
 package org.valkyrienskies.mod.mixin.mod_compat.flywheel_renderer;
 
 import net.minecraft.client.renderer.ViewArea;
-import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher.RenderChunk;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.RenderSection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
@@ -28,7 +28,7 @@ public class MixinViewArea {
     protected Level level;
 
     @Shadow
-    protected int chunkGridSizeY;
+    protected int sectionGridSizeY;
 
     /**
      * This mixin creates models for the sections for flywheel
@@ -39,7 +39,7 @@ public class MixinViewArea {
 
         final int yIndex = y - level.getMinSection();
 
-        if (yIndex < 0 || yIndex >= chunkGridSizeY) {
+        if (yIndex < 0 || yIndex >= sectionGridSizeY) {
             return; // Weird, but just ignore it
         }
 
@@ -52,14 +52,14 @@ public class MixinViewArea {
         FlywheelCompat.INSTANCE.setShipEffectDirty(ship, x, y, z, important);
     }
 
-    @Inject(method = "getRenderChunkAt", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getRenderSectionAt", at = @At("HEAD"), cancellable = true)
     private void preGetRenderedChunk(final BlockPos pos,
-        final CallbackInfoReturnable<RenderChunk> callbackInfoReturnable) {
+        final CallbackInfoReturnable<RenderSection> callbackInfoReturnable) {
         final int chunkX = Mth.floorDiv(pos.getX(), 16);
         final int chunkY = Mth.floorDiv(pos.getY() - level.getMinBuildHeight(), 16);
         final int chunkZ = Mth.floorDiv(pos.getZ(), 16);
 
-        if (chunkY < 0 || chunkY >= chunkGridSizeY) {
+        if (chunkY < 0 || chunkY >= sectionGridSizeY) {
             return; // Weird, but ignore it
         }
 

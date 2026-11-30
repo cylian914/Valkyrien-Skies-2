@@ -5,6 +5,7 @@ import org.valkyrienskies.core.api.ships.properties.ShipId
 
 data class RayCastExtraParameter(
     var shouldTransformHitPos: Boolean = true,
+    var shouldTransformHitBlockPos: Boolean = false,
     var skipShip: ShipId? = null,
     var skipWorld: Boolean = false,
     var useVanillaClip: Boolean = false,

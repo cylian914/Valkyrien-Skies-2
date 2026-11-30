@@ -17,15 +17,15 @@ import org.valkyrienskies.mod.compat.LoadedMods.FlywheelVersion
 object FlywheelCompat {
 
     fun initClient() {
-        // if (LoadedMods.flywheel != FlywheelVersion.V1) return
-        //
-        // vsCore.shipLoadEventClient.on { e ->
-        //     VisualizationHelper.queueAdd(ShipEffect(e.ship, Minecraft.getInstance().level!!))
-        // }
-        //
-        // vsCore.shipUnloadEventClient.on { e ->
-        //     VisualizationHelper.queueRemove(ShipEffect.getShipEffect(e.ship))
-        // }
+        if (LoadedMods.flywheel != FlywheelVersion.V1) return
+
+        vsCore.shipLoadEventClient.on { e ->
+            VisualizationHelper.queueAdd(ShipEffect(e.ship, Minecraft.getInstance().level!!))
+        }
+
+        vsCore.shipUnloadEventClient.on { e ->
+            VisualizationHelper.queueRemove(ShipEffect.getShipEffect(e.ship))
+        }
     }
 
     fun validate(blockEntity: BlockEntity, level: Level): Boolean {
